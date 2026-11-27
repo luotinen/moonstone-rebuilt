@@ -8310,7 +8310,8 @@ def rules_code(a):
     # become fire and the directions of the move secondary_button chooses, as the knight faces now (sec_bits, facing
     # right; left and right swap facing left), so the game's own table (0C32, 0C48) starts that move and timed
     # defence (td_move, 40CA) sees it as a keyed one. No turn of the last few ticks is undone (turn_from cleared:
-    # fire_facing reads back + up as the dagger the knight faces now). The reversed controls (3F20: si = [92Ch],
+    # fire_facing reads back + up as the dagger the knight faces now; D164: turn_arm too, or D160's undo turned the
+    # knight back and the dagger's bits, set for the new facing, gave the upward thrust). The reversed controls (3F20: si = [92Ch],
     # [930h] set) are applied ahead so they come out right. GUNSHOT and DARTS: the dagger throw (their shot, their
     # endless dagger) whatever the choice. ROCKETMAN, LUNAR: the button is theirs (rise, jump); a staggered knight
     # (D46) reads nothing; secondary_button = none: as the game
@@ -8340,6 +8341,7 @@ def rules_code(a):
     a.b(0x0c, 0x10, 0x32, 0xe4)                              # or al, 10h / xor ah, ah
     a.near(0xe8, 'knight_no'); a.short(0x72, 'd77_end')       # call knight_no / jc   (clobbers dx)
     a.b(0x2e, 0xc6, 0x87); a.word('turn_from'); a.b(0x00)    # mov byte cs:[bx+turn_from], 0
+    a.b(0x2e, 0xc6, 0x87); a.word('turn_arm'); a.b(0x00)     # mov byte cs:[bx+turn_arm], 0   D164: nor an armed one (D160)
     a.label('d77_end')
     a.b(0x5a, 0x59, 0x5b, 0xc3)                              # pop dx cx bx / ret
 

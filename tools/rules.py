@@ -737,6 +737,7 @@ def read_ini(path):
                  tz_cells='2x2', tz_probe='feet',       # D133: the game's own cells and point (exactly the original)
                  places=0, layout=None,                 # D134: the game's own places, starts and lairs
                  hawk_curse=0, protection_curse=0, haste_curse=0, wyrm_curse=0,   # no curses: luck should not end a run
+                 ratmen_disease=0,                      # D164: no disease either (K17's fixes kept)
                  cycles=(CYCLES_DEFAULT[0], 0),         # D17 off: the game's own speed
                  fight_cycles=(CYCLES_DEFAULT[0],) * 4,
                  smooth=1, draw_fps=0, draw_tps=0,      # D136: the game's one picture a tick, no read-outs

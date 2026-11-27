@@ -1742,3 +1742,14 @@ Rerun Setup.bat (the fixed MAIN.EXE changes) or use the dev install as built.
 - [ ] Quit DOSBox-X and start the game again: Players shows what you had chosen before PgUp (PgUp does not save it).
 - [ ] Select Knight with Enter still shows the knight screen and the name editing as before.
 
+## D164 – The secondary button right after a turn; no ratmen disease in speedrun mode
+
+Custom rules on (`secondary_button = dagger`, `input_chord = 2`). The dev install `rebuilt` already has it.
+
+- [ ] In a fight, facing right: tap left and press right Shift right after it (nearly together): the knight turns left
+      and throws the dagger to the left (no upward thrust to the right).
+- [ ] The same facing left (tap right, then Shift): the dagger to the right.
+- [ ] Shift alone, without a turn: the dagger as before.
+- [ ] Back + fire nearly together (no Shift): still the backward thrust with the old facing (retest of D160).
+- [ ] `speedrun_mode = on` and `ratmen_disease = on` in `custom_rules.ini`: a ratman's bite costs no lives at moon
+      phases and the loading screen shows no curse.

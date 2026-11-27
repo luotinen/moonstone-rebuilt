@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+* **The secondary button right after a turn** (D164; custom rules): pressing it just after a back key turned the
+  knight now starts the chosen move the way the knight faces, not a different attack the old way (the dagger throw
+  became the upward thrust).
+
+* **No ratmen disease in speedrun mode** (D164): speedrun mode keeps the disease off as before D161, whatever
+  `custom_rules.ini` says.
+
 * **PgUp in the first menu starts a game at once** (D163, B11; also without custom rules): two players alone, blue
   (Sir Godber) and orange (Sir Richard) with their own names, no knight screen. Made for the automatic save check;
   the Players setting saved for the next start stays as it was.
