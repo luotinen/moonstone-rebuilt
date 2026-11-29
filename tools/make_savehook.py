@@ -287,7 +287,7 @@ def _scans(name):
     return [CHEAT_LETTERS[c] for c in name]
 CHEAT_ITEM_CODES = ['IDKFA', 'KONAMI', 'HESOYAM', 'ROSEBUD', 'KLAPAUCIUS', 'MOTHERLODE', 'POINTTAKEN', 'TINMAN', 'SIRLOIN', 'HEADSROLL', 'WYRMPROOF', 'MINEALLMINE', 'KNIGHTRIDER', 'HASTALAVISTA', 'SPECIALDELIVERY', 'NOTTODAY', 'FLYBYKNIGHT', 'KEYMASTER', 'FULLMOONEY', 'DARKSIDE', 'COMINGSOON', 'GOINGGONE', 'FLESHWOUND', 'PEEPINGTOM', 'LIVEANDLEARN', 'SIRLIFTSALOT', 'BUILTTOLAST', 'AREWETHEREYET', 'DANUBLESS', 'PUTARINGONIT', 'MOONMAX']
 CHEAT_FIGHT_CODES = ['ROCKETMAN', 'JUSTFLESHWOUND', 'THERECANBEONLYONE', 'FAIRFIGHT', 'YOUANDWHATARMY', 'FORE', 'IDDQD', 'ABACABB', 'FINISHHIM', 'LUNAR', 'MINEFIELD', 'DARTS', 'DAGGERFALL', 'LIGHTSABER', 'BEATEMUP', 'GUNSHOT']
-CHEAT_MAP_CODES = ['WEPL', 'MOONWALK', 'HOMESICK', 'SIRNEVERTIRED', 'HEREBEDRAGONS', 'DRAGONSLAYER', 'FROGPRINCE', 'BACKFORSECONDS', 'BLACKDEATH', 'SIRWALKSALOT', 'IDROPPEDMYKEY', 'SIRPICKSALOT', 'LOADEDDICE', 'SKIPCOMBAT']
+CHEAT_MAP_CODES = ['WEPL', 'MOONWALK', 'HOMESICK', 'SIRNEVERTIRED', 'HEREBEDRAGONS', 'DRAGONSLAYER', 'FROGPRINCE', 'BACKFORSECONDS', 'BLACKDEATH', 'SIRWALKSALOT', 'IDROPPEDMYKEY', 'SIRPICKSALOT', 'LOADEDDICE', 'SKIPCOMBAT', 'SIRCURSED', 'SIRBLESSED']
 TAVERN_CODES = ('LOADEDDICE',)                         # D80: map codes also typed in the tavern
 ITEM_SCREEN_MAP_CODES = ('WEPL',)                      # D96: map codes also typed in the item screen (as KEYMASTER there)
 MAP_ALIASES = {'LOADEDDIE': 'LOADEDDICE'}            # D80: also accepted, as the map code they name
@@ -7694,6 +7694,17 @@ def rules_code(a):
     a.near(0xe8, 'cm_bd')                                    # D122: its work in group OVL_COLD (room for SKIPCOMBAT here)
     mend('BLACKDEATH', RECALC)
     mcase('SKIPCOMBAT'); a.b(0x2e, 0x80, 0x36); a.word('map_flags'); a.b(MAP_SKIP); mend('SKIPCOMBAT')   # D122: on / off
+    # D166: SIRCURSED gives the knight the ratmen's curse (+60h = 1, as the bite at 42AD), or takes it off again;
+    # SIRBLESSED takes it off (as a healer, 10367). curse_sync puts curse_lost back to 0 at the next turn
+    mcase('SIRCURSED')
+    a.b(0x80, 0x7c, 0x60, 0x00); a.short(0x74, 'cm_curse')  # cmp byte [si+60h], 0 / je
+    a.short(0xeb, 'cm_n_SIRBLESSED_go')                      # cursed: as SIRBLESSED
+    a.label('cm_curse')
+    a.b(0xc6, 0x44, 0x60, 0x01)                              # mov byte [si+60h], 1
+    mend('SIRCURSED')
+    a.b(0x3c, CHEAT_ID['SIRBLESSED']); a.short(0x75, 'cm_done')
+    a.label('cm_n_SIRBLESSED_go')
+    a.b(0xc7, 0x44, 0x60, 0x00, 0x00)                        # mov word [si+60h], 0
     a.label('cm_done')
     a.b(0x5b, 0x5f, 0x5e, 0xf8, 0xc3)                        # pop bx di si / clc / ret
     a.ovl_end()

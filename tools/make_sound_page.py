@@ -8,6 +8,9 @@ the game's own sounds and is for your own use: do not share the page. Share this
   table DS:7E6E (sample k = the k-th name in DS:8721), its own rate (K36, the table after DS:7E6E + 180), the part of
   the sample it plays (K37, DS:7D02 + 192), its FM effect (DS:7D02) and the Amiga program it is (D65);
 * the samples, by their file names in SAMPLES, at the rate their file gives (K10);
+* beside each id, the Amiga program rendered from your own Amiga disk images, when `make_amiga_audio.py` has made
+  them (<folder>/_music/amiga/sfx/sNNN.wav, linked, not copied into the page: keep the page in its folder), and the
+  renderer's mixes of the sounds the Amiga starts together;
 * Moonstone Rebuilt's substitute sounds (sounds/, CC0 or as SOURCES.md says), which stand in for the Amiga samples the
   DOS game lacks.
 Each play button plays exactly what the game plays for that id: the sample at the id's rate, the id's part only.
@@ -221,9 +224,31 @@ def substitutes(folder):
         if f.lower().endswith('.wav'):
             data = open(os.path.join(d, f), 'rb').read()
             with wave.open(io.BytesIO(data)) as w:
-                rate, n = w.getframerate(), w.getnframes()
+                rate, n, width, pcm = w.getframerate(), w.getnframes(), w.getsampwidth(), w.readframes(w.getnframes())
+            if rate < MIN_RATE:                     # browsers decode nothing below 3,000 Hz (beast_gallop.wav: 2,934)
+                k = -(-MIN_RATE // rate)
+                data = wav(b''.join(pcm[i:i + width] * k for i in range(0, len(pcm), width)), rate * k)
             stands, what = rows.get(f, ('', ''))
-            out.append({'file': f, 'for': stands, 'what': what, 'rate': rate, 'len': n, 'wav': data})
+            out.append({'file': f, 'for': stands, 'what': what, 'rate': rate, 'len': n, 'wav': data,
+                        'ids': substitute_ids().get(f, [])})
+    return out
+
+MIN_RATE = 3000
+
+def substitute_ids():
+    """{file: [sound ids]}: the ids whose Amiga program plays a substitute sound (tools/sound_programs.json), as the
+    Amiga sound effects without the Amiga disks play them."""
+    d = json.load(open(os.path.join(HERE, 'sound_programs.json')))
+    ins, progs = d['instruments'], {}
+    for p, x in d['programs'].items():
+        for st in x['steps']:
+            f = ins.get(str(st[3]), {}).get('file')
+            if f:
+                progs.setdefault(int(p), set()).add(f)
+    out = {}
+    for sid in range(N_IDS):
+        for f in sorted(progs.get(P.amiga_program(sid), ())):
+            out.setdefault(f, []).append(sid)
     return out
 
 PAGE = r'''<!doctype html>
@@ -257,6 +282,8 @@ tr.playing td { background: var(--soft); }
 tr.dim td { color: var(--muted); }
 button.play { width: 34px; height: 28px; border: 0; border-radius: 6px; background: var(--accent); color: var(--accent-text);
        cursor: pointer; font-size: 13px; }
+button.play.amiga { background: var(--warn); }
+button.play.sub { background: #2f8f6b; }
 button.play:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 code, .name { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13.5px; }
 a { color: var(--accent); }
@@ -278,8 +305,13 @@ Sound Blaster; Amiga is the Amiga program it is (with the Amiga sound effects on
 <b>Found from</b> says what the plain name rests on: a game routine (<code>1000:xxxx</code> and its name), a
 creature's animation scripts, or the Amiga program. Names marked <span class="tag">inferred</span> come from a file
 name alone or have nobody found asking for them. &ldquo;Amiga only&rdquo;: the DOS game never asks for the id.</p>
-<div class="wrap"><table id="tid"><thead><tr><th></th><th>Sound</th><th>Id</th><th>Sample</th><th>Amiga</th>
+<p id="amiga-note"></p>
+<div class="wrap"><table id="tid"><thead><tr><th>DOS</th><th>Amiga</th><th>Subst.</th><th>Sound</th><th>Id</th><th>Sample</th><th>Amiga</th>
 <th>Rate (Hz)</th><th>Part (samples)</th><th>Length (s)</th><th>FM</th><th>Found from</th></tr></thead><tbody></tbody></table></div>
+<h2 id="mixes">Amiga mixes</h2>
+<p>The renderer's mixes of the programs the Amiga game starts together on several channels (a dragon's fire, a
+Guardian's cry with its echoes and the like).</p>
+<div class="wrap"><table id="tmx"><thead><tr><th></th><th>Mix</th></tr></thead><tbody></tbody></table></div>
 <h2 id="samples">Samples</h2>
 <p>The files at the rate their VOC header gives (K10: the Amiga's rate of the sample).</p>
 <div class="wrap"><table id="tsm"><thead><tr><th></th><th>#</th><th>File</th><th>Rate (Hz)</th><th>Length (s)</th>
@@ -288,7 +320,7 @@ name alone or have nobody found asking for them. &ldquo;Amiga only&rdquo;: the D
 <p>Moonstone Rebuilt's own files in <code>sounds/</code> (see <code>sounds/SOURCES.md</code>), for Amiga samples the DOS
 game lacks; the Amiga sound effects without the Amiga disks play them.</p>
 <div class="wrap"><table id="tsu"><thead><tr><th></th><th>File</th><th>Stands in for</th><th>Rate (Hz)</th>
-<th>Length (s)</th><th class="wide">What it is</th></tr></thead><tbody></tbody></table></div>
+<th>Length (s)</th><th>Played for the ids</th><th class="wide">What it is</th></tr></thead><tbody></tbody></table></div>
 </main>
 <script>
 const DATA = __DATA__;
@@ -303,7 +335,7 @@ async function buffer(key, b64) {
   return buffers[key];
 }
 function stop() {
-  if (current) { try { current.stop(); } catch (e) {} current = null; }
+  if (current) { try { current.stop(); } catch (e) {} try { current.pause(); } catch (e) {} current = null; }
   if (currentRow) { currentRow.classList.remove('playing'); currentRow = null; }
 }
 async function play(row, key, b64, fileRate, rate, part) {
@@ -313,6 +345,13 @@ async function play(row, key, b64, fileRate, rate, part) {
   const start = part ? part[0] / fileRate : 0, dur = part ? part[1] / fileRate : buf.duration;
   src.onended = () => { if (current === src) stop(); };
   src.start(0, start, dur); current = src; currentRow = row; row.classList.add('playing');
+}
+function playUrl(row, url) {
+  const same = currentRow === row; stop(); if (same) return;
+  const a = new Audio(url);
+  a.onended = () => { if (current === a) stop(); };
+  a.onerror = () => { if (current === a) stop(); row.title = 'Not found: ' + url; };
+  a.play(); current = a; currentRow = row; row.classList.add('playing');
 }
 const sec = (n, r) => (n / r).toFixed(2);
 function button(label) { const b = document.createElement('button'); b.className = 'play'; b.textContent = '▶';
@@ -333,12 +372,29 @@ for (const s of DATA.ids) {
   name.textContent = s.name;
   if (!s.sure) name.append(' ', Object.assign(document.createElement('span'), {className: 'tag', textContent: 'inferred'}));
   const how = s.how + (s.default ? '. Plays HIT3, the table’s default' : '');
-  cells(tr, [b, name, s.id, sample, s.amiga || '', s.rate, s.part ? s.part[0] + '–' + (s.part[0] + s.part[1] - 1) : '',
+  let ab = '';
+  if (s.awav) { ab = button('Amiga program ' + s.amiga); ab.classList.add('amiga');
+    ab.onclick = () => playUrl(tr, s.awav); }
+  let sb = '';
+  const sub = DATA.subs.find(u => u.ids.includes(s.id));
+  if (sub) { sb = button('substitute ' + sub.file); sb.classList.add('sub'); sb.title = sub.file;
+    sb.onclick = () => play(tr, 'sub:' + sub.file, sub.wav, sub.rate, sub.rate, null); }
+  cells(tr, [b, ab, sb, name, s.id, sample, s.amiga || '', s.rate, s.part ? s.part[0] + '–' + (s.part[0] + s.part[1] - 1) : '',
              sec(n, s.rate), s.fm, how]);
-  tr.children[1].className = 'wide'; tr.lastChild.className = 'wide how';
+  tr.children[3].className = 'wide'; tr.lastChild.className = 'wide how';
   b.onclick = () => play(tr, s.sample, sm.wav, sm.rate, s.rate, s.part);
   tid.appendChild(tr);
 }
+document.getElementById('amiga-note').innerHTML = DATA.renders
+  ? 'The <b>Amiga</b> button plays the Amiga program as rendered from your own Amiga disk images (<code>_music/amiga/sfx</code>, linked from this page: keep the page beside the <code>_music</code> folder). <b>Subst.</b> (green) plays Rebuilt&rsquo;s substitute sound that the Amiga sound effects play for that id without the Amiga disks. The Amiga button&rsquo;s sound is the Amiga game&rsquo;s own, not what DOSBox-X plays through the SoundFont, which may differ a little in level and start.'
+  : 'No Amiga renders found (<code>_music/amiga/sfx</code>): with your own Amiga disk images, make them with <code>python -I tools/make_amiga_audio.py &lt;folder with the three .adf files&gt; _music/amiga/sfx</code> in the install folder, then run this tool again for the Amiga column.';
+const tmx = document.querySelector('#tmx tbody');
+for (const [name, url] of DATA.mixes) {
+  const tr = document.createElement('tr'), b = button(name);
+  tr.dataset.text = ('mix ' + name).toLowerCase(); b.classList.add('amiga');
+  cells(tr, [b, name]); b.onclick = () => playUrl(tr, url); tmx.appendChild(tr);
+}
+if (!DATA.mixes.length) document.querySelector('#tmx').closest('.wrap').outerHTML = '<p>No mixes found.</p>';
 const tsm = document.querySelector('#tsm tbody');
 for (const [name, sm] of Object.entries(DATA.samples).sort((a, b) => a[1].n - b[1].n)) {
   const tr = document.createElement('tr'), b = button(name), ids = document.createElement('span');
@@ -353,8 +409,10 @@ const tsu = document.querySelector('#tsu tbody');
 for (const s of DATA.subs) {
   const tr = document.createElement('tr'), b = button(s.file);
   tr.dataset.text = (s.file + ' ' + s.for + ' ' + s.what).toLowerCase();
+  const sids = document.createElement('span'); sids.className = 'ids';
+  for (const i of s.ids) sids.appendChild(Object.assign(link(String(i), '#id' + i), {title: DATA.ids[i].name}));
   cells(tr, [b, Object.assign(document.createElement('span'), {className: 'name', textContent: s.file}), s.for, s.rate,
-             sec(s.len, s.rate), s.what]);
+             sec(s.len, s.rate), sids, s.what]);
   tr.lastChild.className = 'wide';
   b.onclick = () => play(tr, 'sub:' + s.file, s.wav, s.rate, s.rate, null);
   tsu.appendChild(tr);
@@ -373,13 +431,33 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') stop(); });
 </script></body></html>
 '''
 
-def page(folder):
+AMIGA_SFX = os.path.join('_music', 'amiga', 'sfx')     # make_amiga_audio.py's renders of the 167 programs
+
+def amiga_renders(folder, out_dir):
+    """{program: relative url} and [(mix name, url)] for the renders found, as seen from the page's folder."""
+    d = os.path.join(folder, AMIGA_SFX)
+    if not os.path.isdir(d):
+        return {}, []
+    url = lambda f: os.path.relpath(os.path.join(d, f), out_dir).replace(os.sep, '/')
+    progs, mixes = {}, []
+    for f in sorted(os.listdir(d)):
+        m = re.fullmatch(r's(\d{3})\.wav', f)
+        if m:
+            progs[int(m.group(1))] = url(f)
+        elif f.startswith('mix_') and f.endswith('.wav'):
+            mixes.append((f[4:-4].replace('_', ' '), url(f)))
+    return progs, mixes
+
+def page(folder, out_dir=None):
     fixed, ids, samples = read_game(folder)
-    data = {'ids': ids,
+    progs, mixes = amiga_renders(folder, out_dir or folder)
+    for s in ids:
+        s['awav'] = progs.get(s['amiga'], '')
+    data = {'ids': ids, 'mixes': mixes, 'renders': bool(progs),
             'samples': {k: {'n': v['n'], 'rate': v['rate'], 'len': v['len'], 'ids': v['ids'],
                             'wav': base64.b64encode(v['wav']).decode()} for k, v in samples.items()},
             'subs': [{'file': s['file'], 'for': s['for'], 'what': s['what'], 'rate': s['rate'], 'len': s['len'],
-                      'wav': base64.b64encode(s['wav']).decode()} for s in substitutes(folder)]}
+                      'ids': s['ids'], 'wav': base64.b64encode(s['wav']).decode()} for s in substitutes(folder)]}
     source = ('the installed, fixed game (<code>_fixes/fixed</code>: the ids with their K35 samples, K36 rates and K37 '
               'parts)' if fixed else 'the original game (no fixes: the ids as the original table has them)')
     text = json.dumps(data, separators=(',', ':')).replace('</', '<\\/')
@@ -388,7 +466,7 @@ def page(folder):
 def main(folder=None, out=None):
     folder = folder or os.path.dirname(HERE)
     out = out or os.path.join(folder, 'SOUNDS.html')
-    text, n_ids, n_samples, n_subs = page(folder)
+    text, n_ids, n_samples, n_subs = page(folder, os.path.dirname(os.path.abspath(out)))
     with open(out, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
     print(f'{out}: {n_ids} sound ids, {n_samples} samples, {n_subs} substitute sounds')

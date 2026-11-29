@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+* **Cheat codes SIRCURSED and SIRBLESSED** (D166; custom rules, `cheat_codes = yes`): typed on the map,
+  SIRCURSED gives the knight whose turn it is the ratmen's curse (typed again, takes it off); SIRBLESSED takes it off.
+
+* **The sound page plays the Amiga sounds too** (D165; `SOUNDS.html`, `tools/make_sound_page.py`): with your own Amiga
+  renders in `_music/amiga/sfx` (`tools/make_amiga_audio.py`), each sound id has an Amiga button beside the DOS one,
+  and a new table plays the Amiga's mixes. Without the renders the page is as before and says how to make them.
+
 * **The secondary button right after a turn** (D164; custom rules): pressing it just after a back key turned the
   knight now starts the chosen move the way the knight faces, not a different attack the old way (the dagger throw
   became the upward thrust).

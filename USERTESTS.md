@@ -45,12 +45,14 @@ SAVEHOOK copies into extended memory when DOSBox-X starts. Needs `cheat_codes = 
 
 Needs the Amiga sound effects on (`AmigaSound_On.bat`; the dev install has them on). Nobody but you can listen to these.
 
-- [ ] Tavern, play the dice game: each roll rattles (a wooden dice rattle, a few quick ones in a row, not always
+- [*] Tavern, play the dice game: each roll rattles (a wooden dice rattle, a few quick ones in a row, not always
       at the same pitch) instead of the old thud. Also with General MIDI music (`Music_GM.bat`).
+      (29 Nov 2026, the user) The rattle works but is quiet against the music: +25 %. Clicks in the tavern do not always register (`docs/queue.md`).
 - [ ] Leave the tavern and walk on: the sounds after it (the menu click, a fight's sounds) play as before.
-- [ ] Go to Stonehenge with a magic item (a potion or a scroll) and offer it: during "The druids prepare for the
+- [x] Go to Stonehenge with a magic item (a potion or a scroll) and offer it: during "The druids prepare for the
       ritual" a thunder clap sounds once, at the lightning, over the music. (Only with the SoundFont made from your
       Amiga disk images, as in the dev install.)
+      (29 Nov 2026, the user) The thunder works well in the Stonehenge animation.
 - [ ] The thunder without the disk images (`sounds/thunder.wav`): with AdLib music, in `rebuilt\_music\amiga` rename
       `amiga.sf2`, `amiga.music` and `amiga.tunes` (for example to `amiga_disks.sf2`, `.music_off`, `.tunes_off`)
       and copy `amiga_dos.sf2` to `amiga.sf2`. Offer at Stonehenge: one thunder clap (a bright crack and a rough
@@ -191,7 +193,8 @@ four digits: in the tavern, click the top-left spot of the picture (gold up to 9
 
 - [ ] Start the game with `AmigaMusic_On.bat` set: the intro's tune starts with the first picture and the lightning
       flashes fall on the beats, not seconds before or after.
-- [ ] Let the ending play (or skip to it): its tune plays in step with the pictures and stops when you skip.
+- [x] Let the ending play (or skip to it): its tune plays in step with the pictures and stops when you skip.
+      (29 Nov 2026, the user) Sounded fine; the lightning flashes have no sound: fine, not fixed.
 
 Step 7, the host player retired (15 Nov 2026):
 - [ ] `Music_AdLib.bat`, `AmigaSound_Off.bat` (it says "Intro and ending music: Amiga"), `Start.bat`: the intro plays
@@ -1753,3 +1756,30 @@ Custom rules on (`secondary_button = dagger`, `input_chord = 2`). The dev instal
 - [ ] Back + fire nearly together (no Shift): still the backward thrust with the old facing (retest of D160).
 - [ ] `speedrun_mode = on` and `ratmen_disease = on` in `custom_rules.ini`: a ratman's bite costs no lives at moon
       phases and the loading screen shows no curse.
+
+## D165 – DOS and Amiga sounds side by side on the sound page
+
+Open `R:\Claude\Moonstoneebuilt\SOUNDS.html` in a browser (made again on 28 Nov 2026; nothing to set).
+
+- [ ] The note above the Sound ids table says the Amiga button plays your own Amiga renders.
+- [ ] Each row has two buttons: DOS (purple) plays the DOS sound, Amiga (orange) the Amiga program (most rows; none
+      where the id has no Amiga program). Clicking a playing button again stops it; Esc stops it too.
+- [ ] Play a few you know in both versions (a trogg's roar 56, the troll's grunts 136-142, the dragon's fire, the
+      Balok's roar 35): name the ones whose DOS and Amiga versions differ in a way you would like changed.
+- [ ] The new table Amiga mixes (after the ids) plays the 15 mixes.
+- [ ] (29 Nov 2026) A third, green button (Subst.) on the rows 15, 28, 33, 34-42, 44, 55, 62, 74-78, 93, 94, 106, 107, 135,
+      146, 153-157 plays the substitute sound; the substitute table lists the ids each is played for.
+- [ ] `beast_gallop.wav` plays (in its row 146 and in the substitute table).
+
+## D166 – Cheat codes SIRCURSED and SIRBLESSED
+
+Custom rules on, `cheat_codes = yes`, `ratmen_disease = on` (see D161; already rebuilt in `rebuilt` on 30 Nov 2026,
+restart DOSBox-X). Type the codes on the map, on a human knight's turn.
+
+- [ ] SIRCURSED: the cheat sound; before that knight's next fight the loading screen shows a curse text (D161).
+- [ ] MOONWALK after SIRCURSED: the knight loses a life at the moon's next phase; after one life lost, the grunt at the
+      start of its turns; type MOONWALK again for the limp (two lives) and the flies (three), as in D161's tests.
+- [ ] SIRCURSED typed again on a cursed knight: the curse is gone (the gods' message on the next loading screen, no
+      grunt, limp or flies, no life lost at the next phase).
+- [ ] SIRBLESSED on a cursed knight: the same as a cure; on a knight without the curse: nothing changes.
+- [ ] Only the knight whose turn it is is cursed or cured; the other knights stay as they were.
