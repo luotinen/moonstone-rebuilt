@@ -2403,7 +2403,9 @@ def rules_code(a):
     # loop_release or amiga_stop.
     # D82: the four channels are MIDI 12-15 (slot + 12: GM tunes use 1-6 and 9), and a bank select (controller 0 =
     # 100, the Amiga presets' bank) goes before the program change, for the same reason as the program change
+    # K44: the Guardian's death is one of the three takes in DOS too (guardian_pick; samples of their own there)
     a.label('sp_normal')
+    a.near(0xe8, 'guardian_pick')                            # call guardian_pick           al: 64 -> 64, 66 or 68
     a.b(0x83, 0x3e, 0x45, 0x86, 0x03)                        # cmp word [8645h], 3
     a.near(0xe9, 'rules_flags')                              # jmp rules_flags
     a.label('rules_sound_play')
@@ -2418,14 +2420,7 @@ def rules_code(a):
     # D72: the sounds the Amiga plays together with this one follow it on the next channels (sp_more). The
     # Guardian's death is one of three screams there (random; here by the clock's tick): 64, 66 or 68
     a.b(0x2e, 0xc6, 0x06); a.word('amiga_once'); a.b(0x00)   # mov byte cs:[amiga_once], 0
-    a.b(0x3c, GUARDIAN_DEATH)                                # cmp al, 64
-    a.short(0x75, 'sp_play')                                 # jne sp_play
-    a.near(0xe8, 'sp_clock')                                 # call sp_clock                 ah = the tick
-    a.b(0x80, 0xe4, 0x03, 0xfe, 0xcc)                        # and ah, 3 / dec ah
-    a.short(0x78, 'sp_play')                                 # js sp_play                    0: 64
-    a.b(0x80, 0xfc, 0x02)                                    # cmp ah, 2
-    a.short(0x73, 'sp_play')                                 # jae sp_play                   3: 64
-    a.b(0xd0, 0xe4, 0x80, 0xc4, GUARDIAN_DEATH + 2, 0x8a, 0xc4)   # shl ah, 1 / add ah, 66 / mov al, ah    1: 66, 2: 68
+    a.near(0xe8, 'guardian_pick')                            # call guardian_pick           its program again below
     a.label('sp_again')                                      # al = a sound id: its program, then its note
     a.b(0x8a, 0xd8, 0x32, 0xff)                              # mov bl, al / xor bh, bh
     a.b(0x2e, 0x8a, 0x9f); a.word('amiga_prog')              # mov bl, cs:[bx + amiga_prog]
@@ -2516,6 +2511,19 @@ def rules_code(a):
 
     # sp_clock (D72): ah = the low byte of the BIOS clock's tick count (0040:006C), for a choice that changes
     # nothing in the game's own random numbers. Keeps everything else
+    # guardian_pick (D72, K44): al = 64 (the Guardian's death) becomes 64, 66 or 68 by the clock's tick (0 and 3: 64,
+    # 1: 66, 2: 68); any other id stays. Changes ah
+    a.label('guardian_pick')
+    a.b(0x3c, GUARDIAN_DEATH)                                # cmp al, 64
+    a.short(0x75, 'gp_ret')                                  # jne gp_ret
+    a.near(0xe8, 'sp_clock')                                 # call sp_clock                 ah = the tick
+    a.b(0x80, 0xe4, 0x03, 0xfe, 0xcc)                        # and ah, 3 / dec ah
+    a.short(0x78, 'gp_ret')                                  # js gp_ret                     0: 64
+    a.b(0x80, 0xfc, 0x02)                                    # cmp ah, 2
+    a.short(0x73, 'gp_ret')                                  # jae gp_ret                    3: 64
+    a.b(0xd0, 0xe4, 0x80, 0xc4, GUARDIAN_DEATH + 2, 0x8a, 0xc4)   # shl ah, 1 / add ah, 66 / mov al, ah    1: 66, 2: 68
+    a.label('gp_ret')
+    a.b(0xc3)                                                # ret
     a.label('sp_clock')
     a.b(0x1e, 0x53, 0x33, 0xdb, 0x8e, 0xdb)                  # push ds / push bx / xor bx, bx / mov ds, bx
     a.b(0x8a, 0x26, 0x6c, 0x04, 0x5b, 0x1f, 0xc3)            # mov ah, [046Ch] / pop bx / pop ds / ret

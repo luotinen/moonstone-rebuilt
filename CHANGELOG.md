@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+* **New and corrected DOS sound effects** (K44; fixed game, also without custom rules; run Setup.bat again, which now
+  installs the Python package numpy as well, and at its end offers to remove the packages it installed: Enter = yes; `AmigaSound_Setup.bat` and
+  `AmigaMusic_Setup.bat` do the same): the sounds you hear with the Sound Blaster, chosen by ear. The troll's
+  club lands with a thump, the troggs' blows with a low bang and the hammer trogg swings with a lower swish; the
+  dragon growls and lands with a heavy thud; the Guardian screams one of three death screams, its long scream echoes,
+  its sparks crackle, and a wind blows as it comes out of its whirlwind; a ratman hanging on strains like a rope and
+  a creaking door; the war beast's hoof beats and impale, the mudmen's eerie voice and quieter bubbles, a knight
+  thrown to the ground, the menu click and the mines' explosion. With the Amiga sound effects a pushed knight no
+  longer lands with the menu click.
+
 * **Cheat codes SIRCURSED and SIRBLESSED** (D166; custom rules, `cheat_codes = yes`): typed on the map,
   SIRCURSED gives the knight whose turn it is the ratmen's curse (typed again, takes it off); SIRBLESSED takes it off.
 

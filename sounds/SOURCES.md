@@ -66,3 +66,29 @@ Nine samples the DOS game lacks are played with another take of the same sound t
 third roar with the first, two of the dragon's muffled cries with the third, three of the Guardian's screams with
 the fourth, the troll's second grunt and the mudmen's third voice with their others). The eleven instruments of the
 Amiga's location music have no substitute: the pieces are compositions.
+
+## The DOS sound set (`sounds/dos`, K44)
+
+New samples of the fixed DOS game (FIXES.md K44, `tools/dos_samples.py`), each the exact bytes the game plays: mono,
+8 bits, at the rate it is played, within a 16 KB page. The user chose each by ear from two to seven candidates on
+30 Nov 2026 (`research/dos-sounds-2026-11-29` in the development folder). The recordings were found on Freesound with
+its CC0 filter; each was cut to length, turned to mono, resampled to its rate (no filter), brought to full scale and
+reduced to 8 bits. Licence of all eleven files: **CC0 1.0**, as above.
+
+| File | Sound id | What it is | Source | Length |
+|---|---|---|---|---|
+| `guardian_sparks.wav` | 78 | the Guardian's sparks, a steady electric crackle | synthesis (`make_substitute_sounds.candidates('guardian_sparks')`, the third, made at 11,025 Hz), played at 9,000 Hz | 10,363 at 9,000 Hz (1.15 s) |
+| `door_creak.wav` | 107 | a ratman hanging on: a creaking wooden door | [wooden door creak6](https://freesound.org/people/Alpaca_Audio/sounds/806585/) by Alpaca_Audio, CC0: its loudest 0.8 s | 8,820 at 11,025 Hz (0.80 s) |
+| `rope_stretch.wav` | 106 | a ratman hanging on: a rope stretching | [Stretch - Short](https://freesound.org/people/NearTheAtmoshphere/sounds/676988/) by NearTheAtmoshphere, CC0: 0.6 s from just before its first loud moment, low-passed at 4.5 kHz | 6,607 at 11,025 Hz (0.60 s) |
+| `menu_click.wav` | 156 | the menu click | the substitute `menu_click.wav` above | 318 at 6,982 Hz (0.05 s) |
+| `dragon_growl.wav` | 28 | the dragon's low growl | a pig's growling grunt by TheKingOfGeeks360 (842313, CC0; the candidate of `dragon_grunt.wav` above) at 0.7 speed | 8,287 at 6,581 Hz (1.26 s) |
+| `troll_club.wav` | 135 | the troll's club lands | synthesis (`candidates('troll_bash')`, the second, at 11,025 Hz) | 5,114 at 11,025 Hz (0.46 s) |
+| `hoof.wav` | 146 | the war beast's hoof beat | synthesis (`candidates('beast_gallop')`, the second, at 11,025 Hz) | 2,535 at 11,025 Hz (0.23 s) |
+| `trogg_bang.wav` | 55 | a trogg's blow lands: a low bang | synthesis (`candidates('trogg_bang')`, the first, at 11,025 Hz) | 4,630 at 11,025 Hz (0.42 s) |
+| `long_scream.wav` | 74 (75-77) | the Guardian's long scream, with the Amiga's three echoes mixed in (0.3, 0.6 and 0.9 s later at 16, 8 and 4 of 60) | [Girl Screaming_01.wav](https://freesound.org/people/tomattka/sounds/400183/) by tomattka, CC0: 1.2 s from just before its first loud moment | 16,342 at 11,025 Hz (1.48 s) |
+| `wind.wav` | 62 | a wind as the Guardian comes out of its whirlwind | the substitute `wind.wav` above, cut to 2.48 s, faded in (0.15 s) and out (0.8 s) | 16,342 at 6,581 Hz (2.48 s) |
+| `mine.wav` | 171 | a mine of MINEFIELD explodes | [crunchy-explosion1.wav](https://freesound.org/people/DeltaCode/sounds/667660/) by DeltaCode, CC0: 1.8 s from just before its first loud moment | 15,634 at 9,000 Hz (1.74 s) |
+
+Three more samples are made by Setup from the user's own game files and are not part of Moonstone Rebuilt: two of the
+Guardian's death screams (the Amiga's programs 66+67 and 68+69 played with the game's FEMSCR and mixed) and the
+mudmen's fourth scare voice (the game's CHEAP1B 40 % higher, its level evened out, repeated as a loop).

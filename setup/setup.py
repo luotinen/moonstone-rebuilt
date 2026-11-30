@@ -6,7 +6,8 @@ Only files from the user's installation are used; nothing of the original game i
 2. Copies the game files here: DISKA, DISKB, DISKC, SAMPLES, MS.EXE.
 3. Builds the original programs, only unpacked (the packed ones fail in DOSBox-X's lowest 64 KB, and LOADFIX would
    leave too little memory), and keeps the original sound files, in _fixes/original; builds the fixed ones in
-   _fixes/fixed (MAIN.EXE: K1 K2 K4 K5 K6 K11 K16 K17 K18 K19 K20 K21 K22 K23 K24 K25 K26 K27 K28 D6 D7 D9 D11 D12 D13 D14 D15 D17 D19 D20 D21 D22 D23 D24 D25, INTR.EXE: K9, sound files: K10).
+   _fixes/fixed (MAIN.EXE: K1 K2 K4 K5 K6 K11 K16 K17 K18 K19 K20 K21 K22 K23 K24 K25 K26 K27 K28 D6 D7 D9 D11 D12 D13 D14 D15 D17 D19 D20 D21 D22 D23 D24 D25, INTR.EXE: K9, sound files: K10, K44: the
+   fixed sample set, tools/dos_samples.py, which needs the Python package numpy).
 4. Builds the music sets in _music (adlib: the original modules, mt32: the Roland modules, gm: General MIDI ones,
    gm_amiga: the GM ones with their player in UART mode, for GM music with the Amiga effects, D82),
    SAVEHOOK.COM, MOON.CFG (Sound Blaster) and music.conf: on the first setup the best music available (MT-32 if
@@ -35,7 +36,7 @@ MANIFEST = os.path.join(HERE, 'setup', 'gog-dos-1.json')
 GOG_GAME_ID = '1854348302'
 COMMON_FOLDERS = [r'C:\GOG Games\Moonstone', r'C:\Program Files (x86)\GOG Galaxy\Games\Moonstone',
                   r'C:\Program Files\GOG Galaxy\Games\Moonstone', r'D:\GOG Games\Moonstone']
-MAIN_FIXES = ['K1', 'K2', 'K4', 'K5', 'K6', 'K11', 'K16', 'K17', 'K18', 'K19', 'K20', 'K21', 'K22', 'K23', 'K24', 'K25', 'K26', 'K27', 'K28', 'K31', 'K32', 'K33', 'K34', 'K35', 'K36', 'K37', 'K38', 'K40', 'K41', 'K42', 'K43', 'D6', 'D7', 'D9', 'D11', 'D12', 'D13', 'D14', 'D15', 'D17', 'D19', 'D20', 'D21', 'D22', 'D23', 'D24', 'D25', 'D26', 'D38', 'D63', 'D65', 'D67', 'D70', 'D71', 'D78', 'D73', 'D74', 'D76', 'D81', 'D83', 'D85', 'D90', 'D91', 'D95', 'D123', 'D126', 'D130', 'D131', 'D142', 'D145', 'D163']
+MAIN_FIXES = ['K1', 'K2', 'K4', 'K5', 'K6', 'K11', 'K16', 'K17', 'K18', 'K19', 'K20', 'K21', 'K22', 'K23', 'K24', 'K25', 'K26', 'K27', 'K28', 'K31', 'K32', 'K33', 'K34', 'K35', 'K36', 'K37', 'K38', 'K40', 'K41', 'K42', 'K43', 'K44', 'D6', 'D7', 'D9', 'D11', 'D12', 'D13', 'D14', 'D15', 'D17', 'D19', 'D20', 'D21', 'D22', 'D23', 'D24', 'D25', 'D26', 'D38', 'D63', 'D65', 'D67', 'D70', 'D71', 'D78', 'D73', 'D74', 'D76', 'D81', 'D83', 'D85', 'D90', 'D91', 'D95', 'D123', 'D126', 'D130', 'D131', 'D142', 'D145', 'D163']
 INTR_FIXES = ['K9']
 SAMPLE_FILES = None                      # set from make_voc_rates.FILES
 
@@ -155,7 +156,7 @@ def _main(arg=None):
     say('  game files copied')
 
     original, fixed = os.path.join(HERE, '_fixes', 'original'), os.path.join(HERE, '_fixes', 'fixed')
-    from make_voc_rates import FILES as samples, fix_rate
+    from make_voc_rates import FILES as samples
     for name in samples:                                         # 3. originals and fixes
         copy(os.path.join(gog, name), os.path.join(original, name))
     from make_main_exe import make_main_exe
@@ -174,9 +175,12 @@ def _main(arg=None):
     from collide_fix import install as install_collide
     install_collide(HERE)                                     # D131: COLLFIX.HIT, read only by the fixed MAIN.EXE
     write(os.path.join(fixed, 'INTR.EXE'), make_intr_exe(gog, INTR_FIXES))
-    for name in samples:
-        write(os.path.join(fixed, name), fix_rate(open(os.path.join(gog, name), 'rb').read(), os.path.basename(name)))
-    say(f'  fixes built: MAIN.EXE {" ".join(MAIN_FIXES)}, INTR.EXE {" ".join(INTR_FIXES)}, sound files K10')
+    import dos_samples                                        # K10, K44: the fixed sample set (S00-S62; numpy)
+    for path in glob.glob(os.path.join(fixed, 'SAMPLES', '*')):   # an older set's files (the original names)
+        os.remove(path)
+    for name, data in dos_samples.make_all(gog):
+        write(os.path.join(fixed, *name.split('/')), data)
+    say(f'  fixes built: MAIN.EXE {" ".join(MAIN_FIXES)}, INTR.EXE {" ".join(INTR_FIXES)}, sound files K10, K44')
     try:                                                      # SOUNDS.html: the game's sounds to listen to, by name
         from make_sound_page import main as sound_page
         sound_page(HERE)
@@ -232,7 +236,7 @@ def _main(arg=None):
     say('  music sets, SAVEHOOK.COM and settings ready')
 
     use = original if os.path.exists(os.path.join(HERE, 'ORIGINAL.FLG')) else fixed   # 5. install a set
-    for name in ['MAIN.EXE', 'INTR.EXE'] + samples:
+    for name in ['MAIN.EXE', 'INTR.EXE'] + (samples if use == original else dos_samples.FILES):
         copy(os.path.join(use, name), os.path.join(HERE, name))
     say('  installed: ' + ('original programs (Fixes_Off.bat)' if use == original else 'fixed programs'))
     if rules_on:                                              # custom rules (D10), if Custom_rules_on.bat is in use

@@ -35,13 +35,12 @@ your game files into this folder and patches the copies; your GOG installation i
 | **Moonstone: A Hard Days Knight, DOS version, from GOG.com** | The unchanged GOG release. The setup checks all 280 game files by checksum and stops if any is missing or different. Other releases (CD, floppy, other stores) are not supported yet. |
 | **Windows 10 or 11** | The scripts are Windows batch and PowerShell files. |
 | **DOSBox-X** | Tested with version 2026.10.01. `Start.bat` looks for `C:\DOSBox-X\dosbox-x.exe`, then `%ProgramFiles%\DOSBox-X`, then the `PATH`. Download: <https://dosbox-x.com/> |
-| **Python 3.8 or newer** | Only for the setup. If Python does not have the package `unicorn`, the setup installs it with pip into the `_python` folder here (needs an internet connection once). Download: <https://www.python.org/downloads/> and tick *Add python.exe to PATH*. |
+| **Python 3.8 or newer** | Only for the setup. If Python does not have the packages `unicorn` and `numpy`, the setup installs them with pip into the `_python` folder here (needs an internet connection). At the end Setup asks whether to remove the packages it installed: Enter removes them (the game does not need them; `AmigaSound_Setup.bat` and `AmigaMusic_Setup.bat` ask the same about what they install). Download: <https://www.python.org/downloads/> and tick *Add python.exe to PATH*. |
 
 ### Optional
 | What | What it adds |
 |---|---|
-| **Your own Amiga Moonstone disk 1** as an ADF image | Richard Joseph's Amiga intro and ending music instead of the DOS tunes, with AdLib or General MIDI music (needs numpy, below, which Setup then installs). See [Amiga music](#amiga-music-optional). |
-| **The Python package numpy** | The Amiga version's sound effects in the DOS game, built from the DOS game's own samples and substitute sounds. See [Amiga sound effects](#amiga-sound-effects-optional). |
+| **Your own Amiga Moonstone disk 1** as an ADF image | Richard Joseph's Amiga intro and ending music instead of the DOS tunes, with AdLib or General MIDI music (Setup builds them with numpy). See [Amiga music](#amiga-music-optional). |
 | **Your own three Amiga Moonstone disks** as ADF images | The same effects with the Amiga's own samples for every sound. |
 | **Roland MT-32 ROMs** (`MT32_CONTROL.ROM`, `MT32_PCM.ROM`, or the CM-32L ones) | The best DOS music. Put them in `mt32-roms`, then run `Music_MT32.bat`. Tested with MT-32 v1.07 (SHA-1 of `MT32_CONTROL.ROM`: `b083518fffb7f66b03c23b7eb4f868e62dc5a987`). They are Roland's copyright; obtain them legally. |
 | **A General MIDI SoundFont of your own** | Not needed: Moonstone Rebuilt comes with *GeneralUser GS* 2.0.3 by S. Christian Collins (`soundfonts\GeneralUser-GS.sf2`, see [Credits](#credits-and-legal)), and `Music_GM.bat` plays the General MIDI music with it. To use another SoundFont, save it as `soundfonts\default.sf2`; it is then used instead. The GM profile uses the reverb and chorus settings the GeneralUser GS author recommends for DOSBox-X. |
@@ -55,7 +54,8 @@ The setup picks the music for you: MT-32 if the ROMs are there (the music was wr
 2. Download this release and unpack it to a folder of its own, e.g. `C:\Games\Moonstone Rebuilt`.
 3. Optional: put your Amiga disk image in the `amiga` folder (see below).
 4. Run **`Setup.bat`**. It finds the GOG installation by itself (GOG Galaxy or the usual folders). If it does not,
-   give the folder: `Setup.bat "D:\Games\GOG\Moonstone"`.
+   give the folder: `Setup.bat "D:\Games\GOG\Moonstone"`. At the end it asks whether to remove the Python packages
+   it installed into the `_python` folder: press Enter to remove them.
 5. Start the game with **`Start.bat`**.
 
 `Setup.bat` can be run again at any time, e.g. after adding the Amiga disk image. It leaves your saves (`save`),
@@ -80,7 +80,7 @@ and ending tunes; the music inside the game stays as chosen.
 
 The two tunes are stored in the SoundFont of the [Amiga sound effects](#amiga-sound-effects-optional) and play
 inside DOSBox-X: Setup plays the Amiga modules with the Amiga's own player routine and stores each tune as a left
-and a right sound. This needs the Python package numpy, which Setup installs when the disk image is there.
+and a right sound. This needs the Python package numpy, which Setup installs.
 
 * **Which music:** AdLib or General MIDI music, with the DOS or the Amiga sound effects. With the DOS effects
   DOSBox-X loads the SoundFont for the two tunes alone; General MIDI music then plays from the SoundFont merged with
@@ -110,7 +110,8 @@ Rebuilt can play the effects the way the Amiga's sound driver does, in the DOS g
   on your machine.
 * **Setup:** `Setup.bat` builds them (`AmigaSound_Setup.bat` does it again, for example after adding the disk
   images). It needs the Python package numpy, which `AmigaSound_Setup.bat` installs into the `_python` folder here
-  if Python does not have it. The effects are saved as a SoundFont (`_music\amiga\amiga.sf2`, about 27 MB). With
+  if Python does not have it, and at its end offers to remove it again (Enter = yes). The effects are saved as
+  a SoundFont (`_music\amiga\amiga.sf2`, about 27 MB). With
   your Amiga disk 1 in the `amiga` folder the SoundFont also holds the Amiga intro and ending music (36 MB more;
   see [Amiga music](#amiga-music-optional)).
 * **On and off:** `AmigaSound_On.bat` / `AmigaSound_Off.bat`. The effects and the music have switches of their own:

@@ -1759,7 +1759,8 @@ Custom rules on (`secondary_button = dagger`, `input_chord = 2`). The dev instal
 
 ## D165 – DOS and Amiga sounds side by side on the sound page
 
-Open `R:\Claude\Moonstoneebuilt\SOUNDS.html` in a browser (made again on 28 Nov 2026; nothing to set).
+Open `R:\Claude\Moonstone
+ebuilt\SOUNDS.html` in a browser (made again on 28 Nov 2026; nothing to set).
 
 - [ ] The note above the Sound ids table says the Amiga button plays your own Amiga renders.
 - [ ] Each row has two buttons: DOS (purple) plays the DOS sound, Amiga (orange) the Amiga program (most rows; none
@@ -1783,3 +1784,29 @@ restart DOSBox-X). Type the codes on the map, on a human knight's turn.
       grunt, limp or flies, no life lost at the next phase).
 - [ ] SIRBLESSED on a cursed knight: the same as a cure; on a knight without the curse: nothing changes.
 - [ ] Only the knight whose turn it is is cursed or cured; the other knights stay as they were.
+
+## K44 – The DOS sound set
+
+Run Setup.bat again (it installs numpy if Python lacks it). Sound Blaster effects (`AmigaSound_Off.bat`); fixes on.
+Practice fights are the quickest (custom rules on or off). Each sound is the one you chose on the listening pages.
+
+- [ ] The game starts and plays sounds as before (all 63 samples load: no hang at the start).
+- [ ] Menu click (the menus and a knight's turn): the new click.
+- [ ] Troll: its blow from above lands with the new thump (also when it misses); its push throws the knight to the
+      ground with a heavy landing (NITLAND, lower).
+- [ ] Troggs: the axe and hammer troggs' blows land with a low bang; the hammer trogg swings with a lower swish.
+- [ ] Dragon: the low growl; it lands with the Balok's thud; its fireball throws a knight down with the heavy landing.
+- [ ] Guardian: a wind as it comes out of its whirlwind at the start; its screams in the fight at the Amiga's pitches;
+      the sparks crackle; its long scream with three echoes; its death scream is one of three (die a few times).
+- [ ] Ratmen: one hanging on a knight strains like a rope, then a creaking door.
+- [ ] War beast: the hoof beat when it gallops; the impale sound (part of the ratman's).
+- [ ] Mudmen: the bubbles quieter (40 %); the fourth scare voice is the higher, steady one.
+- [ ] MINEFIELD: a mine explodes with the new explosion.
+- [ ] Amiga sound effects on (`AmigaSound_On.bat`): the menu click as before; a pushed knight lands with the Amiga's
+      landing, not the click; the troll's club lands with the Amiga's thump; the Guardian's wind at its start.
+- [ ] Fixes_Off.bat: the original game's sounds as before; Fixes_On.bat: the new ones again.
+- [ ] Setup.bat (with Python lacking unicorn and numpy) asks at the end whether to remove the packages it installed
+      into `_python`: Enter removes them, `n` keeps them; the game, `Custom_rules_on.bat`, `Fixes_On.bat` and the
+      terrain editor work without them.
+- [ ] `AmigaSound_Setup.bat` and `AmigaMusic_Setup.bat` install numpy again when it is missing and ask the same at
+      the end (Enter removes it); kept packages (`n` earlier) are not asked about again.

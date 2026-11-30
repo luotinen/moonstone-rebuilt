@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import patches as P
 
-NAME_TABLE, N_SAMPLES = 0x8721, 49
+NAME_TABLE, N_SAMPLES = 0x8721, 49                   # the original game's; the fixed one's from 1000:9458 (K44)
 N_IDS = 173                                          # the game's 0-170 (the Amiga's programs 1-167), then Rebuilt's own
 
 # D93: a plain name for every sound id: what the player hears and where. Each entry is (name, what the name rests on,
@@ -41,11 +41,14 @@ def _names():
     put([4, 5, 6, 7, 8], 'Knight grunts when struck ({k} of {n})',
         '1000:3D66 KnightStruckSound picks 4-8 (switched off in DOS, K38); also in scripts')
     put([9], 'A head is chopped off', 'sample HEADCHOP; the ratmen\'s scripts', False)
-    put([10, 14], 'Knight lands on the ground (Amiga only)', 'Amiga program plays NITLAND (NITELAND2d); DOS never asks',
+    put([10], 'Knight lands on the ground (Amiga only)', 'Amiga program plays NITLAND (NITELAND2d); DOS never asks',
         False)
+    put([14], 'A pushed knight lands (with 15)', 'the push script DS:1596 (D89: the troll\'s push, the fireball, the '
+        'demon); NITLAND (K44)')
     put([11], 'Sword swishes through the air (knight)', 'the knight\'s scripts; sample SWISH')
     put([12, 13], 'Weapon swishes through the air ({k} of {n})', 'scripts of the mudmen, troggs, ratmen and troll; SWISH')
-    put([15], 'Menu click (and the turn sound, D7)', '1000:D6E1 AddClickSound; the Amiga plays program 156')
+    put([15], 'A pushed knight lands (with 14)', 'the push script DS:1596; NITLAND, lower (K44; the menu click was 15 '
+        'before K44)')
     put([16], 'A head hits the ground; DOS also plays it when the dice are shaken',
         'sample HEDLAND; the ratmen\'s scripts; 1000:B508 ShakeDiceSnd asks for 16 (153-155 with the Amiga '
         'effects, D95)')
@@ -75,9 +78,8 @@ def _names():
     put([54], 'A blade slices', 'the troggs\' scripts; sample SLICE3')
     put([55], 'A dull bang (trogg)', 'the troggs\' scripts; Amiga sample bang2')
     put([56, 57, 58, 59, 60, 61], 'Trogg roars ({k} of {n})', '1000:3D82 TroggRoarSound goes through 56-61')
-    put([62], 'Wind over open ground (never played: neither game asks for it)',
-        'Amiga program on wind2, but nothing loads Wn.a (02A5F4 has no caller) or asks for 62; the DOS entry is '
-        'WIPCRAK, as 63 (GUNSHOT had used it)')
+    put([62], 'Wind: the Guardian comes out of its whirlwind', 'K44: the Guardian\'s script calls 1000:14D7 '
+        '(AddDemonWhirl, then 62); the Amiga game never asks for it')
     put([63], 'Whip crack (Guardian)', 'the Guardian\'s scripts; sample WIPCRAK')
     put([64], 'Guardian\'s death scream', '1000:581C GuardianDiesSnd; the Amiga picks 64, 66 or 68')
     put([65, 67, 69], 'Guardian\'s death scream: the second voice ({k} of {n})',
@@ -87,9 +89,8 @@ def _names():
     put([74], 'Guardian\'s long yell', '1000:5816 GuardianYellSnd; Amiga sample rolandscreamB')
     put([75, 76, 77], 'Guardian\'s long yell: echo {k} of {n}', 'Amiga 03D224 plays 74-77 together (D72)')
     put([78], 'Guardian\'s sparks crackle (loop)', 'the Guardian\'s scripts; Amiga sample sparx2b')
-    put([79], 'A low swish that repeats (never played: only a developer\'s test key asks for it)',
-        'Amiga 011284: the key G of a fight-test key handler (01113C) that nothing enters, after the Guardian '
-        'fight\'s set-up; the DOS program has no such handler')
+    put([79], 'The hammer trogg\'s swing (a low swish; the Amiga\'s program repeats)',
+        'K44: its scripts (DS:2810, 2882) ask for 79; SWISH at 4,933 Hz')
     put([80], 'Mud bubbles (mudmen\'s loop)', '1000:57FA AddMudSound; sample MUD2')
     put([81], 'A mudman falls into the mud', 'the mudmen\'s scripts; sample MUDFAL', False)
     put([82], 'A mudman is hit', 'the mudmen\'s scripts; sample MUDHIT')
@@ -122,7 +123,7 @@ def _names():
     put([134], 'A chomp repeating and rising in pitch (never played; perhaps a planned eating loop)',
         'Amiga program on the first part of CHOMPS, as 24, about once a second, a step higher each time; nothing '
         'refers to it in either game', False)
-    put([135], 'Troll\'s club lands (Amiga only)', 'Amiga sample bash; no DOS asker found', False)
+    put([135], 'Troll\'s club lands', 'K44: its blow from above calls 1000:14D1 as the club lands (was 375D, 45)')
     put([136, 137, 138, 139, 140, 141, 142], 'Troll grunts ({k} of {n})', '1000:5801 AddTrollSND (K35 table)')
     put([143, 144, 145], 'War beast roars ({k} of {n})', 'the beast\'s scripts ask for 143; Amiga beast roars 1-3')
     put([146], 'War beast gallops (a hoof beat)', 'a script; Amiga sample BEASTGALLOP')
@@ -132,13 +133,13 @@ def _names():
     put([152], 'Mudmen\'s scare voice (4 of 4)', '1000:57D8 PlayScareMusic (K35); sample CHEAP1B')
     put([153, 154, 155], 'Dice rattle in the tavern ({k} of {n}; with the Amiga effects, D95)',
         'Amiga 01A8C2 picks from its table 01A8E0, on channel 3; DOS shakes the dice with 16 (1000:B508)')
-    put([156], 'Menu click (the Amiga\'s; DOS asks for id 15)', 'AMIGA_PROGRAM_OF = {15: 156}; Amiga sample clik2')
+    put([156], 'Menu click (and the turn sound, D7)', '1000:D6E1 AddClickSound asks for 156 (K44); Amiga sample clik2')
     put([158, 159, 160], 'Druids\' henge music (part {k} of {n})', 'D73: Amiga 01AA3A, "The druids prepare for the ritual"')
     put([161, 162, 163, 164, 165, 166], 'A synth effect ({k} of {n}, use not found, Amiga only)',
         'Amiga 01CE8A plays 161+162, 01CEB0 163-166; DOS side not found', False)
     put([167], 'Silence (frees an Amiga channel)', 'the Amiga driver\'s release plays the silent program 167')
     put([168, 169, 170], 'No sound (past the Amiga\'s 167 programs)', 'nothing asks for it')
-    put([171], 'The mines of MINEFIELD (Moonstone Rebuilt)', 'MINE_SOUND in make_savehook.py; sample BONFIRE2')
+    put([171], 'The mines of MINEFIELD (Moonstone Rebuilt)', 'MINE_SOUND in make_savehook.py; an explosion (K44)')
     put([172], 'GUNSHOT\'s bang (Moonstone Rebuilt)', 'D65; sample WIPCRAK')
     if sorted(n) != list(range(N_IDS)):
         raise ValueError('every sound id needs a name')
@@ -180,11 +181,22 @@ def wav(pcm, rate):
 def tc_rate(tc):
     return round(1000000 / (256 - tc))
 
+def sample_label(file):
+    """A sample's name on the page: the fixed set's short file names (K44: S00-S62) by what they hold."""
+    import dos_samples as D
+    if re.fullmatch(r'S\d\d', file):
+        k = int(file[1:])
+        return D.ORIGINALS[k] if k < len(D.ORIGINALS) else D.NEW[k - len(D.ORIGINALS)][0].upper()
+    return file
+
 def read_game(folder):
     exe, fixed = main_exe(folder)
     ds = data_segment(exe)
     cstr = lambda o: ds[o:ds.index(b'\0', o)].decode('ascii')
-    names = [cstr(struct.unpack('<H', ds[NAME_TABLE + 2 * k:NAME_TABLE + 2 * k + 2])[0]).upper() for k in range(N_SAMPLES)]
+    loader = exe[struct.unpack('<H', exe[8:10])[0] * 16 + P.image_offset((0x1000, 0x9458)):][:6]   # mov di,names / mov cx,n
+    table, count = struct.unpack('<H', loader[1:3])[0], struct.unpack('<H', loader[4:6])[0]
+    files = [cstr(struct.unpack('<H', ds[table + 2 * k:table + 2 * k + 2])[0]).upper() for k in range(count)]
+    names = [sample_label(f) for f in files]
     slices, i = {}, P.SOUND_SLICES
     while fixed and ds[i]:
         sid, start, length = struct.unpack('<BHH', ds[i:i + 5]); slices[sid] = (start, length); i += 5
@@ -194,7 +206,7 @@ def read_game(folder):
     samples = {}
     for k, name in enumerate(names):
         if name not in samples:
-            pcm, rate = voc(open(os.path.join(sample_dir, name), 'rb').read())
+            pcm, rate = voc(open(os.path.join(sample_dir, files[k]), 'rb').read())
             samples[name] = {'n': k, 'rate': rate, 'len': len(pcm), 'wav': wav(pcm, rate), 'ids': []}
     ids = []
     for sid in range(N_IDS):

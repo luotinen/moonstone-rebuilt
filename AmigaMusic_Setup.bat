@@ -11,9 +11,13 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
+rem the packages a run installs into _python are needed only while it runs: at the end it offers to remove what it
+rem installed itself (tools\python_packages.py; Enter = yes)
+%PY% -I "%~dp0tools\python_packages.py" before "%~dp0_python" "%~dp0_python_before.txt"
 %PY% -I "%~dp0tools\make_amiga_music.py" "%~dp0amiga" "%~dp0."
 if errorlevel 1 (
   echo Setup failed.
+  if exist "%~dp0_python_before.txt" del "%~dp0_python_before.txt"
   pause
   exit /b 1
 )
@@ -26,6 +30,7 @@ if errorlevel 1 (
 if errorlevel 1 (
   echo The SoundFont could not be built, so the DOS intro and ending music plays. Check the internet connection
   echo ^(numpy^) and run this again.
+  if exist "%~dp0_python_before.txt" del "%~dp0_python_before.txt"
   pause
   exit /b 1
 )
@@ -33,4 +38,5 @@ if errorlevel 1 (
 call tools\set_sound.bat keep keep
 if defined SOUND_NOTE echo %SOUND_NOTE%
 echo Amiga intro and ending music: on (AmigaMusic_Off.bat turns it off). %SOUND_SAID%.
+%PY% -I "%~dp0tools\python_packages.py" offer "%~dp0_python" "%~dp0_python_before.txt"
 pause

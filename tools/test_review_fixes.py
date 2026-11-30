@@ -357,8 +357,10 @@ class SetupFlow(unittest.TestCase):
         self.addCleanup(sys.path.remove, str(ROOT / 'setup'))
         import setup as installer
         import collide_fix, death_frames, gold_frames, horse_frames, make_gm_tunes, make_intr_exe, make_main_exe, make_voc_rates
+        import dos_samples
         with patch.object(installer, 'HERE', str(game)), patch.object(installer, 'check_gog', lambda g: []), \
                 patch.object(installer, 'find_gog', lambda a: str(game)), patch.object(make_voc_rates, 'FILES', []), \
+                patch.object(dos_samples, 'FILES', []), patch.object(dos_samples, 'make_all', lambda g: []), \
                 patch.object(make_main_exe, 'make_main_exe', main_exe), \
                 patch.object(make_intr_exe, 'make_intr_exe', lambda gog, fixes=None: b'FIXED_INTR'), \
                 patch.object(death_frames, 'install', lambda here, exe: exe), \
