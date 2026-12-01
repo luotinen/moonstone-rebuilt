@@ -743,6 +743,9 @@ SOUND_PLAY_SITE = 0x5979                   # cmp word [8645h],3 at the start of 
 AMIGA_PROGRAMS = [p for p in range(1, 167) if not (110 <= p <= 114 or 116 <= p <= 133 or 158 <= p <= 160)]
 AMIGA_FIRST_KEY, AMIGA_PER_PRESET = 20, 100
 AMIGA_PROGRAM_OF = {}                      # sound ids that are not the Amiga's number (K44: the menu click asks for 156)
+# K44 (the user's play of 30 Nov 2026): ids that play their DOS sample with the Amiga effects too: the Guardian's
+# sparks (the Amiga's 78 lasts 2.9 s, longer than its attack) and the hammer trogg's swing (the Amiga's 79 loops)
+AMIGA_DOS_IDS = {78, 79}
 # D67: the sounds the Amiga plays on a channel of their own and reserves it (id: channel): the dragon's breath
 # (016D28) and fire (016D32) and the mudmen's mud (03CBBC). All three programs begin again by themselves.
 AMIGA_FIXED = {29: 0, 27: 1, 80: 0}
@@ -801,7 +804,7 @@ def music_key(program):
 def amiga_program(sound):
     """The Amiga program a sound id plays in the SoundFont, or 0: the id goes to the Sound Blaster as before
     (Moonstone Rebuilt's own ids, ids with no program)."""
-    if sound in OWN_SOUND_IDS: return 0
+    if sound in OWN_SOUND_IDS or sound in AMIGA_DOS_IDS: return 0
     p = AMIGA_PROGRAM_OF.get(sound, sound)
     return p if p in AMIGA_PROGRAMS else 0
 
@@ -979,21 +982,22 @@ def _sound_patches():
 PATCHES.update(_sound_patches())
 
 # --- K44: the DOS sound set (docs/study-2026-11-29-dos-sounds.md; the user's choices of 30 Nov 2026) ----------------
-# 63 samples instead of 49 (tools/dos_samples.py: the fixed copies' short names, the block DS:865D-88F4, the pages),
+# 64 samples instead of 49 (tools/dos_samples.py: the fixed copies' short names, the block DS:865D-88F4, the pages),
 # and the sound ids' entries (id: (sample now, sample after)), rates (Hz) and part (147). New samples by name.
 K44_SAMPLES = {14: (21, 'NITLAND'), 15: (21, 'NITLAND'),           # a pushed knight lands (the Amiga plays both)
                28: (40, 'dragon_growl'), 33: (21, 'BALAND'), 55: (46, 'trogg_bang'), 62: (48, 'wind'),
                66: (12, 'guardian_death_2'), 68: (12, 'guardian_death_3'), 74: (15, 'long_scream'),
                78: (48, 'guardian_sparks'), 79: (25, 'SWISH'), 106: (21, 'rope_stretch'), 107: (21, 'door_creak'),
                135: (21, 'troll_club'), 146: (22, 'hoof'), 147: (21, 'RATMPAL'), 152: (8, 'scare_voice'),
-               156: (21, 'menu_click'), 171: (4, 'mine')}
+               156: (21, 'menu_click'), 171: (4, 'mine'), 173: (21, 'crush')}
 K44_RATES = {14: (0, 6212), 15: (0, 5533), 33: (0, 6982), 70: (11686, 13185), 71: (11686, 13185), 72: (10409, 11745),
              73: (10409, 11745), 79: (0, 4933), 147: (0, 10463), 152: (31388, 0)}   # id: (Hz now, Hz after; 0 = file's)
 K44_SLICE = (147, 235, 3338)                     # the Amiga's impale1: a part of RATMPAL
 K44_CLICK_SITE = 0xd6e1                          # AddClickSound: mov al,0Fh -> mov al,9Ch (156, the Amiga's click)
 K44_CODE = 0x14d1                                # 23 bytes of dead code (the raster flash, docs/code-audit.md)
 K44_TROLL_LANDS = 0x5c7a                         # DS: the troll's blow from above calls 375D (45) as its club lands
-K44_WHIRL = 0x5e84                               # DS: the Guardian's script calls AddDemonWhirl (51AA) as it appears
+K44_CRUSH = 0x16e4                               # DS: a knight crushed (script 16E2, the troll's blow, the Balok's leap): 135 -> 173
+K44_WIND = 0x5d1a                                # DS: the Guardian's script's first frame: its repeat (84 02) -> 62
 K44_HAMMER_SWINGS = (0x2810, 0x2882)             # DS: the hammer trogg's swings (its scripts 27E2-2D8C, type 0Eh): 12
 
 def _k44():
@@ -1013,11 +1017,11 @@ def _k44():
     b += [(('DS', end), b'\0' + bytes([UNUSED_SAMPLE]) * 5, struct.pack('<BHH', *K44_SLICE) + b'\0')]
     b += [(('DS', at), b'\x92\x0c', b'\x92\x4f') for at in K44_HAMMER_SWINGS]       # 12 -> 79, a lower swish
     rel = lambda at, target: struct.pack('<H', (target - at - 3) & 0xffff)
-    code = (b'\xb8\x87\x00' + b'\xe9' + rel(K44_CODE + 3, 0x5970)                        # mov ax,135 / jmp 5970
-            + b'\xe8' + rel(K44_CODE + 6, 0x51aa) + b'\xb8\x3e\x00' + b'\xe9' + rel(K44_CODE + 12, 0x5970))
+    code = b'\xb8\x87\x00' + b'\xe9' + rel(K44_CODE + 3, 0x5970)                         # mov ax,135 / jmp 5970
     b += [((0x1000, K44_CODE), bytes.fromhex('5250bad80333c0ee58420bc07402b03fee'[:2 * len(code)]), code),
           (('DS', K44_TROLL_LANDS), struct.pack('<H', 0x375d), struct.pack('<H', K44_CODE)),
-          (('DS', K44_WHIRL), struct.pack('<H', 0x51aa), struct.pack('<H', K44_CODE + 6))]
+          (('DS', K44_WIND), b'\x84\x02', b'\x92\x3e'),                 # its first frame once, with the wind
+          (('DS', K44_CRUSH), b'\x92\x87', b'\x92\xad')]                 # the crush's own sound (173), not the club's
     return {'K44': {
         'title': 'The DOS sound set: the sounds the user chose by ear (30 Nov 2026) for ids that played a wrong or '
                  'missing sound, from new samples and the game\'s own. The fixed copies of the samples get short '
@@ -1026,8 +1030,11 @@ def _k44():
                  + ', '.join(str(i) for i in K44_SAMPLES) + ' play another sample, ' + ', '.join(str(i) for i in K44_RATES)
                  + ' another rate, 147 a part of RATMPAL; the menu click asks for 156 (D6E2), so 15 is the pushed '
                  'knight\'s landing again; the hammer trogg swings with 79 (a lower swish); the troll\'s club landing '
-                 'and the Guardian\'s whirlwind call 23 bytes of dead code at 1000:14D1 (the club: 135 in place of '
-                 '45; the whirlwind: AddDemonWhirl, then the wind 62). Needs K35-K37 and the samples Setup makes '
+                 'calls 6 bytes of dead code at 1000:14D1 (135 in place of 45); the Guardian\'s script plays the '
+                 'wind 62 in its first frame (DS:5D1A, which shows once instead of twice); a knight crushed (DS:16E2) plays '
+                 'a sound of its own, the new id 173 (it played 135, so the troll\'s killing blow sounded twice), which '
+                 'the mines\' 171 also has mixed in. With the Amiga effects 78 '
+                 'and 79 play these DOS samples (AMIGA_DOS_IDS). Needs K35-K37 and the samples Setup makes '
                  '(tools/dos_samples.py)',
         'bytes': b}}
 

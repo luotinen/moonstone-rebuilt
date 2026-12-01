@@ -9,7 +9,11 @@
   dragon growls and lands with a heavy thud; the Guardian screams one of three death screams, its long scream echoes,
   its sparks crackle, and a wind blows as it comes out of its whirlwind; a ratman hanging on strains like a rope and
   a creaking door; the war beast's hoof beats and impale, the mudmen's eerie voice and quieter bubbles, a knight
-  thrown to the ground, the menu click and the mines' explosion. With the Amiga sound effects a pushed knight no
+  thrown to the ground, the menu click and the mines' explosion. A knight crushed by the troll's blow from above or
+  the Balok's leap has a gory impact of its own (the troll's killing blow played its thump twice), which the mines'
+  explosion also has mixed in; the Guardian's wind starts as its fight's screen shows; with the Amiga sound effects
+  the Guardian's sparks and the hammer trogg's swing play the DOS sounds (the Amiga's sparks outlasted the attack and
+  its swing looped). With the Amiga sound effects a pushed knight no
   longer lands with the menu click.
 
 * **Cheat codes SIRCURSED and SIRBLESSED** (D166; custom rules, `cheat_codes = yes`): typed on the map,

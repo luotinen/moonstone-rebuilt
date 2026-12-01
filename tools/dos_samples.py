@@ -6,8 +6,8 @@ DS:8721 + 2k and the place (page, offset) at DS:865D + 4k; the loader reads each
 offset, starting the next page (offset 0) when the table's page changes; the player (1000:9503) copies the sample's
 16 KB page to [88F7h]:C000 and plays from C01A + offset (the VOC data block), so a file must end inside its page.
 The table, the pointers and the names are one block, DS:865D-88F4 (664 bytes). Here the fixed copies get short names
-(S00-S62: the 49 originals as before, their numbers kept, then the new ones), which leaves room for 63 samples in the
-same block; the original game keeps its files and names.
+(S00-S63: the 49 originals as before, their numbers kept, then the new ones), which leaves room for 64 samples in the
+same block (66 at most); the original game keeps its files and names.
 
 The new samples:
 * own synthesis or CC0 recordings: 8-bit WAV files in sounds/dos (credits in sounds/SOURCES.md);
@@ -16,7 +16,7 @@ The new samples:
   (CHEAP1B 40 % higher, its level flattened and repeated as an even loop). These need numpy.
 MUD2's fixed copy is scaled to 40 % (the mudmen's bubbles, id 80).
 
-Usage: python -I tools/dos_samples.py <game dir> <output dir>   (writes <output dir>/SAMPLES/S00-S62)"""
+Usage: python -I tools/dos_samples.py <game dir> <output dir>   (writes <output dir>/SAMPLES/S00-S63)"""
 import os, sys, struct, wave
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -39,8 +39,9 @@ NAME_TABLE = 0x8721                              # the game's pointers
 PAGE = 16384
 MUD2_LEVEL = 0.4                                 # the user's choice (30 Nov 2026): the bubbles at 40 %
 
-# The new samples, in load order (packed into pages 20-27): (name, the sound ids that play it, source). Source
-# 'file': sounds/dos/<name>.wav; 'guardian': the Amiga's two programs mixed (rate); 'scare': CHEAP1B's loop
+# The new samples, in load order (packed into pages 20-28): (name, the sound ids that play it, source). Source
+# 'file': sounds/dos/<name>.wav; 'guardian': the Amiga's two programs mixed (rate); 'scare': CHEAP1B's loop;
+# 'with': sounds/dos/<name>.wav with another file mixed in (its name, its start in seconds, its level)
 NEW = [('guardian_sparks', (78,), 'file'),       # round 1's synthesis C at 9,000 Hz
        ('door_creak', (107,), 'file'),           # "wooden door creak6", Alpaca_Audio, CC0
        ('rope_stretch', (106,), 'file'),         # "Stretch - Short", NearTheAtmoshphere, CC0
@@ -54,7 +55,8 @@ NEW = [('guardian_sparks', (78,), 'file'),       # round 1's synthesis C at 9,00
        ('long_scream', (74,), 'file'),           # "Girl Screaming_01", tomattka, CC0, with three echoes (75-77)
        ('scare_voice', (152,), ('scare', 11025)),
        ('wind', (62,), 'file'),                  # Rebuilt's substitute wind (synthesis), cut to the page
-       ('mine', (171,), 'file')]                 # "crunchy-explosion1.wav", DeltaCode, CC0
+       ('mine', (171,), ('with', 'crush', 0.06, 0.8)),   # "crunchy-explosion1.wav", DeltaCode, CC0, with the crush
+       ('crush', (173,), 'file')]                # "Gore Impact - LOT OF HEART", magnuswaker, CC0: a knight crushed
 COUNT = len(ORIGINALS) + len(NEW)
 SOUNDS_DOS = os.path.join(os.path.dirname(HERE), 'sounds', 'dos')
 # the sizes of the made samples (VOC files): fixed by their recipes, checked when they are made
@@ -86,15 +88,29 @@ def read_wav8(path):
 
 # the VOC files' sizes of NEW (the data + 33): fixed here, so that the tables (patches.py) need no files; make() and
 # tests/test_dos_samples.py check them against the files
-NEW_SIZES = [10396, 8853, 6640, 351, 8320, 5147, 2568, 5784, 5532, 4663, 16375, 16375, 16375, 15667]
+NEW_SIZES = [10396, 8853, 6640, 351, 8320, 5147, 2568, 5784, 5532, 4663, 16375, 16375, 16375, 15667, 11779]
 
 def new_sizes():
     return list(NEW_SIZES)
 
 def file_sizes():
     """The sizes NEW's files and recipes give (for the check)."""
-    return [len(read_wav8(os.path.join(SOUNDS_DOS, name + '.wav'))[0]) + 33 if src == 'file' else MADE_SIZES[name]
-            for name, _, src in NEW]
+    return [len(read_wav8(os.path.join(SOUNDS_DOS, name + '.wav'))[0]) + 33 if src == 'file' or src[0] == 'with'
+            else MADE_SIZES[name] for name, _, src in NEW]
+
+def mixed(pcm, rate, other, start, level):
+    """8-bit unsigned pcm at rate with the file other (8-bit, its own rate: resampled) mixed in from start seconds at
+    level, scaled back to full scale; the length stays pcm's (other must end inside it). No numpy."""
+    o, orate = read_wav8(os.path.join(SOUNDS_DOS, other + '.wav'))
+    n = int((len(o) - 1) * rate / orate) + 1
+    at = round(start * rate)
+    if at + n > len(pcm): raise ValueError(f'{other} does not end inside the sample')
+    x = [b - 128 for b in pcm]
+    for i in range(n):
+        t = i * orate / rate; k = int(t); f = t - k
+        x[at + i] += level * ((o[k] - 128) * (1 - f) + ((o[k + 1] - 128) * f if k + 1 < len(o) else 0))
+    peak = max(abs(v) for v in x) or 1
+    return bytes(max(0, min(255, round(128 + v * 127 / peak))) for v in x)
 
 def layout(sizes):
     """(page, offset) of each file packed in order, a new page when the next does not fit; and the pages used."""
@@ -229,6 +245,9 @@ def make(game):
     for k, (name, _, src) in enumerate(NEW):
         if src == 'file':
             pcm, rate = read_wav8(os.path.join(SOUNDS_DOS, name + '.wav'))
+        elif src[0] == 'with':
+            pcm, rate = read_wav8(os.path.join(SOUNDS_DOS, name + '.wav'))
+            pcm = mixed(pcm, rate, *src[1:])
         elif src[0] == 'guardian':
             rate = src[2]; pcm = guardian(game, src[1], rate)
         else:

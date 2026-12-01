@@ -73,7 +73,7 @@ New samples of the fixed DOS game (FIXES.md K44, `tools/dos_samples.py`), each t
 8 bits, at the rate it is played, within a 16 KB page. The user chose each by ear from two to seven candidates on
 30 Nov 2026 (`research/dos-sounds-2026-11-29` in the development folder). The recordings were found on Freesound with
 its CC0 filter; each was cut to length, turned to mono, resampled to its rate (no filter), brought to full scale and
-reduced to 8 bits. Licence of all eleven files: **CC0 1.0**, as above.
+reduced to 8 bits. Licence of all twelve files: **CC0 1.0**, as above.
 
 | File | Sound id | What it is | Source | Length |
 |---|---|---|---|---|
@@ -87,7 +87,8 @@ reduced to 8 bits. Licence of all eleven files: **CC0 1.0**, as above.
 | `trogg_bang.wav` | 55 | a trogg's blow lands: a low bang | synthesis (`candidates('trogg_bang')`, the first, at 11,025 Hz) | 4,630 at 11,025 Hz (0.42 s) |
 | `long_scream.wav` | 74 (75-77) | the Guardian's long scream, with the Amiga's three echoes mixed in (0.3, 0.6 and 0.9 s later at 16, 8 and 4 of 60) | [Girl Screaming_01.wav](https://freesound.org/people/tomattka/sounds/400183/) by tomattka, CC0: 1.2 s from just before its first loud moment | 16,342 at 11,025 Hz (1.48 s) |
 | `wind.wav` | 62 | a wind as the Guardian comes out of its whirlwind | the substitute `wind.wav` above, cut to 2.48 s, faded in (0.15 s) and out (0.8 s) | 16,342 at 6,581 Hz (2.48 s) |
-| `mine.wav` | 171 | a mine of MINEFIELD explodes | [crunchy-explosion1.wav](https://freesound.org/people/DeltaCode/sounds/667660/) by DeltaCode, CC0: 1.8 s from just before its first loud moment | 15,634 at 9,000 Hz (1.74 s) |
+| `mine.wav` | 171 | a mine of MINEFIELD explodes | [crunchy-explosion1.wav](https://freesound.org/people/DeltaCode/sounds/667660/) by DeltaCode, CC0: 1.8 s from just before its first loud moment | 15,634 at 9,000 Hz (1.74 s); Setup mixes `crush.wav` into it (from 0.06 s, 80 %) |
+| `crush.wav` | 173 | a knight crushed into pieces (the troll's blow from above, the Balok's leap) | [Gore Impact - "LOT OF HEART"](https://freesound.org/people/magnuswaker/sounds/641046/) by magnuswaker, CC0: 1.45 s from just before its first loud moment | 11,746 at 11,025 Hz (1.07 s) |
 
 Three more samples are made by Setup from the user's own game files and are not part of Moonstone Rebuilt: two of the
 Guardian's death screams (the Amiga's programs 66+67 and 68+69 played with the game's FEMSCR and mixed) and the

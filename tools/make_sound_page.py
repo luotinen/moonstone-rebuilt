@@ -23,7 +23,7 @@ sys.path.insert(0, HERE)
 import patches as P
 
 NAME_TABLE, N_SAMPLES = 0x8721, 49                   # the original game's; the fixed one's from 1000:9458 (K44)
-N_IDS = 173                                          # the game's 0-170 (the Amiga's programs 1-167), then Rebuilt's own
+N_IDS = 174                                          # the game's 0-170 (the Amiga's programs 1-167), then Rebuilt's own
 
 # D93: a plain name for every sound id: what the player hears and where. Each entry is (name, what the name rests on,
 # sure). Sure = a game routine (research/main_syms.json) or an animation script of that creature asks for the id
@@ -78,8 +78,8 @@ def _names():
     put([54], 'A blade slices', 'the troggs\' scripts; sample SLICE3')
     put([55], 'A dull bang (trogg)', 'the troggs\' scripts; Amiga sample bang2')
     put([56, 57, 58, 59, 60, 61], 'Trogg roars ({k} of {n})', '1000:3D82 TroggRoarSound goes through 56-61')
-    put([62], 'Wind: the Guardian comes out of its whirlwind', 'K44: the Guardian\'s script calls 1000:14D7 '
-        '(AddDemonWhirl, then 62); the Amiga game never asks for it')
+    put([62], 'Wind: the Guardian\'s fight begins (it comes out of a whirlwind)', 'K44: the Guardian\'s script plays '
+        '62 in its first frame (DS:5D1A); the Amiga game never asks for it')
     put([63], 'Whip crack (Guardian)', 'the Guardian\'s scripts; sample WIPCRAK')
     put([64], 'Guardian\'s death scream', '1000:581C GuardianDiesSnd; the Amiga picks 64, 66 or 68')
     put([65, 67, 69], 'Guardian\'s death scream: the second voice ({k} of {n})',
@@ -139,7 +139,9 @@ def _names():
         'Amiga 01CE8A plays 161+162, 01CEB0 163-166; DOS side not found', False)
     put([167], 'Silence (frees an Amiga channel)', 'the Amiga driver\'s release plays the silent program 167')
     put([168, 169, 170], 'No sound (past the Amiga\'s 167 programs)', 'nothing asks for it')
-    put([171], 'The mines of MINEFIELD (Moonstone Rebuilt)', 'MINE_SOUND in make_savehook.py; an explosion (K44)')
+    put([171], 'The mines of MINEFIELD (Moonstone Rebuilt)', 'MINE_SOUND in make_savehook.py; an explosion with the crush (173) mixed in (K44)')
+    put([173], 'A knight crushed into pieces (Moonstone Rebuilt)', 'K44: the knight\'s script 16E2 (the troll\'s blow '
+        'from above, the Balok\'s leap), which asked for 135')
     put([172], 'GUNSHOT\'s bang (Moonstone Rebuilt)', 'D65; sample WIPCRAK')
     if sorted(n) != list(range(N_IDS)):
         raise ValueError('every sound id needs a name')

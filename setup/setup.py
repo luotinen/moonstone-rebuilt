@@ -175,7 +175,7 @@ def _main(arg=None):
     from collide_fix import install as install_collide
     install_collide(HERE)                                     # D131: COLLFIX.HIT, read only by the fixed MAIN.EXE
     write(os.path.join(fixed, 'INTR.EXE'), make_intr_exe(gog, INTR_FIXES))
-    import dos_samples                                        # K10, K44: the fixed sample set (S00-S62; numpy)
+    import dos_samples                                        # K10, K44: the fixed sample set (S00-S63; numpy)
     for path in glob.glob(os.path.join(fixed, 'SAMPLES', '*')):   # an older set's files (the original names)
         os.remove(path)
     for name, data in dos_samples.make_all(gog):

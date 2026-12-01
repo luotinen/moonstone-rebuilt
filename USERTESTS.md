@@ -1810,3 +1810,12 @@ Practice fights are the quickest (custom rules on or off). Each sound is the one
       terrain editor work without them.
 - [ ] `AmigaSound_Setup.bat` and `AmigaMusic_Setup.bat` install numpy again when it is missing and ask the same at
       the end (Enter removes it); kept packages (`n` earlier) are not asked about again.
+
+After the user's play of 30 Nov 2026 (run Setup.bat again):
+- [x] Troll: its blow from above that kills a knight: the club's thump once, then the knight is crushed with the new
+      gory impact (not the thump twice). The Balok's leap that crushes a knight: the same gory impact.
+- [x] MINEFIELD: a mine explodes with the gory impact mixed into the explosion.
+- [x] Guardian: the wind starts as soon as the fight's screen shows.
+- [x] Amiga sound effects on: the Guardian's sparks are the DOS crackle (1.2 s, over by the end of its electric
+      attack), and the hammer trogg's swing is the DOS lower swish once (no loop).
+- [x] The game starts and plays sounds as before (all 64 samples load: no hang at the start).
